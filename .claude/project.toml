@@ -48,9 +48,10 @@ test_command = "mise exec -- tuist generate --no-open && mise exec -- tuist test
 web_build_command = ""
 
 [fuko]
-# Same pin as .github/workflows/fuko-pr-review.yml. v0.7.8: the kimi-code
-# preset basil needs.
-github_ref = "git+https://github.com/lemehmet/fuko-pr@d75529b1d7205b11357b3210a87bc195175e8118"
+# Same pin as .github/workflows/fuko-pr-review.yml. main after v0.7.10: the
+# first commit that can check out this repository, which uses SHA-256 git
+# objects (fuko-pr#315).
+github_ref = "git+https://github.com/lemehmet/fuko-pr@1cad11a016a2eeca5846564877c2f7ae334ad084"
 
 [commit]
 round_message_template = "Address round {round} review on PR #{pr}"
