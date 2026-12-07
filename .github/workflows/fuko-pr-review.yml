@@ -60,10 +60,10 @@ jobs:
 
       - name: Surface missing secrets
         env:
-          KIMI_CODE_KEY: ${{ secrets.PRIVATE_KIMI_KEY }}
+          KIMI_CODE_KEY: ${{ secrets.KIMI_CODE_KEY }}
         run: |
           if [ -z "$KIMI_CODE_KEY" ]; then
-            echo "::error title=PRIVATE_KIMI_KEY secret is not set::basil (kimi-code) cannot review without it. Mint a key in the Kimi Code Console and add it as the repo secret PRIVATE_KIMI_KEY"
+            echo "::error title=KIMI_CODE_KEY secret is not set::basil (kimi-code) cannot review without it. Mint a key in the Kimi Code Console and add it as the repo secret KIMI_CODE_KEY"
             exit 1
           fi
 
@@ -119,7 +119,7 @@ jobs:
           FUKO_GITHUB_TOKEN_BASIL: ${{ steps.app-token-basil.outputs.token }}
           # basil's Kimi Code membership key; the kimi-code preset reads
           # KIMI_CODE_KEY.
-          KIMI_CODE_KEY: ${{ secrets.PRIVATE_KIMI_KEY }}
+          KIMI_CODE_KEY: ${{ secrets.KIMI_CODE_KEY }}
           CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT: '1'
           CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1'
           CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK: '1'

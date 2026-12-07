@@ -21,7 +21,7 @@ tool_timeout = 800
 image = "ghcr.io/lemehmet/pr-agent:0.41.0@sha256:7341dc6214be964534ce3e68fc73143f3d642240829fe66894b87864db417223"
 
 # basil: Kimi K3.1 Pro on Kimi Code (KIMI_CODE_KEY, the membership's console
-# key, stored here as the PRIVATE_KIMI_KEY secret). Plain slug on purpose
+# key, stored here as the KIMI_CODE_KEY secret). Plain slug on purpose
 # (`[1m]` would break the receipt's label == model check); thinking-only
 # endpoint, hence the generous tool_timeout.
 [[review.models]]
