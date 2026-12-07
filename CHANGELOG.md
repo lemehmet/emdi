@@ -6,6 +6,8 @@ breaking changes may land in a minor release.
 
 ## Unreleased
 
+## v0.1.0 — 2026-12-07
+
 ### New
 
 - **A read-only markdown viewer.** One plain window per file, opened from
