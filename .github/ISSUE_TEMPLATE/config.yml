@@ -1,0 +1,7 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/lemehmet/emdi/security/advisories/new
+    about: >-
+      Report privately instead of opening an issue. Emdi opens documents other people wrote,
+      so anything that lets a document run code, read files or reach the network belongs here.

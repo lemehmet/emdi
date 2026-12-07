@@ -1,0 +1,13 @@
+version: 2
+updates:
+  # The actions in the workflows, which are the part of the supply chain that
+  # runs with repository credentials. There are no Swift packages, and the
+  # page's JavaScript is vendored at pinned versions (scripts/vendor-web.sh),
+  # which Dependabot does not see: watch those by hand.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

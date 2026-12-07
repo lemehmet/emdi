@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# The default token is read-only, and nothing in CI needs more than that.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build and test
+    # Xcode 27, pinned, as in boopstash. The deployment target stays macOS 26.
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # The release's tap logic, run under bash -eo pipefail like the
+      # release workflow runs it, against real repositories.
+      - name: Release script tests
+        run: bash packaging/release/test-tap-is-newer.sh
+
+      # The JavaScript the page runs is committed; this confirms it is still
+      # byte for byte what scripts/vendor-web.sh fetched.
+      - name: Vendored libraries are untouched
+        run: scripts/vendor-web.sh --check
+
+      - name: Xcode
+        run: |
+          xcodebuild -version
+          xcrun --sdk macosx --show-sdk-version
+
+      - uses: jdx/mise-action@v5
+        with:
+          install: true
+          cache: true
+
+      - run: tuist install
+      - run: tuist generate --no-open
+
+      - name: Core unit tests
+        run: tuist test EmdiCore --no-selective-testing
+
+      # Hosted by the app: the page drawn by a real web view from the app's
+      # bundle, and documents followed as their files change.
+      - name: App tests
+        run: tuist test Emdi --no-selective-testing
+
+      # `tuist test` regenerates a test-focused project; generate again so the
+      # app scheme exists for the build below.
+      - run: tuist generate --no-open
+
+      - name: Build the app
+        run: |
+          xcodebuild build \
+            -workspace Emdi.xcworkspace \
+            -scheme Emdi \
+            -destination 'generic/platform=macOS' \
+            CODE_SIGNING_ALLOWED=NO

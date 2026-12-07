@@ -1,0 +1,59 @@
+name: Bug report
+description: Something Emdi did wrongly, or did not do that it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. Emdi has no crash reporter by design, so what you attach
+        here is all we will ever see. **Please remove anything private from documents or logs first.**
+
+  - type: input
+    id: version
+    attributes:
+      label: Emdi version
+      description: From Emdi ▸ About Emdi
+      placeholder: 0.1.0
+    validations:
+      required: true
+
+  - type: input
+    id: platform
+    attributes:
+      label: macOS version, and Mac model
+      placeholder: macOS 26.1, MacBook Pro M3
+    validations:
+      required: true
+
+  - type: dropdown
+    id: channel
+    attributes:
+      label: Installed from
+      options:
+        - Homebrew
+        - Release download
+        - Built from source
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What you did, what you expected, and what you got
+    validations:
+      required: true
+
+  - type: textarea
+    id: markdown
+    attributes:
+      label: Markdown that shows the problem, if it is about rendering
+      description: The smallest piece that still goes wrong.
+      render: markdown
+
+  - type: textarea
+    id: crash
+    attributes:
+      label: Crash report, if it crashed
+      description: >-
+        Console.app ▸ Crash Reports, the `Emdi-*.ips` file. Paste it or attach it.
+      render: text

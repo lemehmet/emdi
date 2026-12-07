@@ -1,0 +1,23 @@
+name: Feature request
+description: Something Emdi should do
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Emdi keeps a deliberately small scope: it shows a markdown file, read-only, and stays out
+        of the way. A request for editing, a file browser, or anything that needs network access
+        will be declined.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The situation, not the solution. "I open X and then have to Y" is ideal.
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?

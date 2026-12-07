@@ -1,0 +1,68 @@
+# fuko-pr config for emdi. Used by `fuko review` in
+# .github/workflows/fuko-pr-review.yml. Shape copied from boopstash's.
+#
+# One seat: basil (Kimi K3.1 Pro on Kimi Code). Adding a seat = an entry here
+# + a mint step in the workflow.
+#
+# Rounds: a PR gets at most two review rounds (CLAUDE.md). The cap is kept by
+# the review loop and the `review-capped` label, which the workflow honours;
+# nothing in this file counts rounds.
+#
+# Knowledge: no FUKO_URL, so reviews run without a knowledge sidecar.
+
+[review]
+backend = "pr-agent"
+tools = ["review"]
+optional_tools = []
+# Must stay in lockstep with the workflow's timeout-minutes.
+# Budget: 2100 s (basil's tool_timeout) = 35 min + setup (~5 min) < 45.
+job_budget_minutes = 45
+tool_timeout = 800
+image = "ghcr.io/lemehmet/pr-agent:0.41.0@sha256:7341dc6214be964534ce3e68fc73143f3d642240829fe66894b87864db417223"
+
+# basil: Kimi K3.1 Pro on Kimi Code (KIMI_CODE_KEY, the membership's console
+# key, stored here as the PRIVATE_KIMI_KEY secret). Plain slug on purpose
+# (`[1m]` would break the receipt's label == model check); thinking-only
+# endpoint, hence the generous tool_timeout.
+[[review.models]]
+provider = "kimi-code"
+name = "k3.1-pro"
+max_context = 262144
+auth = "api-key"
+backend = "agentic"
+token_env = "FUKO_GITHUB_TOKEN_BASIL"
+tool_timeout = 2100
+role = "active"
+extra_instructions = """
+Your reader is another AI that will act on your finding directly. Be terse.
+No preamble, no restating what the diff does, no diplomatic softening, no
+summarizing your own reasoning at the end. Never pad to look thorough.
+Per finding: one sentence naming the defect, then the mechanism, then the
+concrete evidence (file:line, or the exact input that breaks it), then the
+fix in one sentence. Stop there.
+Target under 120 words; go longer only when the mechanism genuinely needs it.
+Severity means CONSEQUENCE IF YOU ARE RIGHT. Do not lower it because you are
+unsure — state uncertainty in one clause instead, tagged confirmed / likely /
+speculative so a reader can discount the level without discarding the finding.
+Rank by what happens when it is NOT fixed:
+  high   - anything that lets a document run script, read a file that is not
+           an image it refers to, or cause a network request with remote
+           images off (a loosened sanitizer, Content-Security-Policy,
+           PageResource or LinkAction); a click that opens or launches a
+           local file other than a markdown document; any write to a
+           document; a network request by the app itself; a new entitlement;
+           a script loaded from anywhere but the app's bundle; secrets or
+           personal data committed to this public repository; or a silent
+           failure of something load-bearing
+  medium - a real defect whose blast radius is bounded, or a test that
+           passes against the broken code it exists to pin
+  low    - an inaccurate comment or doc that would mislead a maintainer
+  info   - preference, style, naming
+Project rules worth checking on every diff (CLAUDE.md, SECURITY.md): pure
+logic belongs in EmdiCore with Swift Testing tests; what only a web view can
+show is tested in App/Tests; the app is read-only, unsandboxed, hardened,
+with no entitlements; Vendor/WebLibs is written only by
+scripts/vendor-web.sh; the deployment floor is macOS 26. Swift 6 strict
+concurrency is on.
+Report everything you find at its true severity. Coverage is not what is
+being limited here; verbosity is."""

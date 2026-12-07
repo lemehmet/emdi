@@ -1,0 +1,10 @@
+- Emdi is a read-only markdown viewer. It never writes to a document; editing, file browsing and export formats are out of scope.
+- A document is shown, never run. `SECURITY.md` lists the promises: sanitized HTML, a Content-Security-Policy that allows only the app's own scripts, a page that reaches disk only through `PageResource`, links that act only through `LinkAction`. A change that loosens any of them needs a stated reason and a test.
+- No network access. Remote images, off by default, are the only thing that may reach the network. No analytics, update checks or CDN-loaded scripts.
+- Not sandboxed (so images beside a document show), hardened runtime, no entitlements. The release workflow fails if the signed app has any. Not distributed through the Mac App Store: Homebrew cask only, the boopstash release pattern.
+- Every new or changed piece of pure logic lands in `EmdiCore` (`Core/`, Foundation only) with Swift Testing tests. What only a web view can show is tested in `App/Tests`, hosted by the app. A build that passes is not evidence the page works: run both suites.
+- Generated `.xcodeproj` / `.xcworkspace` are never committed. `mise exec -- tuist generate`. There are no Swift packages; the page's JavaScript is vendored by `scripts/vendor-web.sh` at pinned versions and never edited by hand.
+- Tests: `mise exec -- tuist test EmdiCore --no-selective-testing` and `mise exec -- tuist test Emdi --no-selective-testing`.
+- Minimum deployment target is macOS 26. No availability checks for older OS versions. Swift 6, strict concurrency.
+- This repository is public. Never commit secrets or signing material (certificates, `.p8`/`.p12`, provisioning profiles, API keys, deploy keys, `.env` files), absolute local paths, or personal documents. Secrets reach CI only through GitHub Actions secrets; test fixtures are synthetic.
+- PR review: at most 2 fuko review rounds per PR (the reviewer is fuko-basil). Comments raised after the second round are either declined with a reason or become follow-up GitHub issues (not more fix commits), and the PR gets the `review-capped` label so rebases do not start another round.
